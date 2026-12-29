@@ -32,10 +32,15 @@ export type Project = {
   /** Kratak opis uz naslov. */
   subject?: Record<Locale, string>;
   category: Category;
+  /** Godina i uloga se prikazuju u detaljima projekta samo ako su upisane. */
+  year?: number;
+  role?: Record<Locale, string>;
   behance: string;
   /** Prava naslovna slika. Zamjenjuje demo grafiku. */
   image?: string;
 };
+
+export const demoCover = (project: Project) => `/demo/${project.slug}.svg`;
 
 export const projects: Project[] = [
   {
@@ -50,8 +55,10 @@ export const projects: Project[] = [
     id: 173151097,
     slug: "mental-ecology",
     title: "Mental Ecology",
-    subject: { en: "Exhibition, graphic design support", me: "Izložba, grafička podrška" },
+    subject: { en: "Exhibition", me: "Izložba" },
     category: "editorial",
+    year: 2023,
+    role: { en: "Graphic design support", me: "Grafička podrška" },
     behance: "https://www.behance.net/gallery/173151097/Mental-Ecology-Exhibition-I-Graphic-Design-Support",
   },
   {

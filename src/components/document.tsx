@@ -12,7 +12,7 @@ export function Document({ locale, children }: { locale: Locale; children: React
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body>{children}</body>
+      <body className="grain">{children}</body>
     </html>
   );
 }

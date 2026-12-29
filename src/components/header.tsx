@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { htmlLang, localePath, type Dictionary, type Locale } from "@/lib/i18n";
+import { runTransition } from "@/lib/transition";
 
 const sections = ["work", "about", "process", "contact"] as const;
 type Section = (typeof sections)[number];
 
-function toggleTheme() {
+function applyTheme() {
   const root = document.documentElement;
   const next = root.dataset.theme === "dark" ? "light" : "dark";
   root.dataset.theme = next;
@@ -15,6 +16,23 @@ function toggleTheme() {
   } catch {
     // Storage can be blocked. The theme still changes for this visit.
   }
+}
+
+/** Switches the theme with a circle that grows out of the button. */
+function toggleTheme(event: MouseEvent<HTMLButtonElement>) {
+  const button = event.currentTarget.getBoundingClientRect();
+  const x = button.left + button.width / 2;
+  const y = button.top + button.height / 2;
+  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+
+  runTransition("theme", applyTheme)
+    ?.ready.then(() =>
+      document.documentElement.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        { duration: 700, easing: "cubic-bezier(0.16, 1, 0.3, 1)", pseudoElement: "::view-transition-new(root)" },
+      ),
+    )
+    .catch(() => {});
 }
 
 /** The section that crosses the middle of the screen, or null in the hero. */
@@ -62,9 +80,9 @@ export function Header({ locale, t }: Props) {
         href={`#${id}`}
         onClick={() => setOpen(false)}
         aria-current={active === id ? "location" : undefined}
-        className={`${className} rounded-full transition-colors hover:bg-container-high aria-[current]:bg-accent-soft aria-[current]:text-on-accent-soft`}
+        className={`${className} rounded-full transition-colors aria-[current]:bg-accent-soft aria-[current]:text-on-accent-soft`}
       >
-        {t.nav[id]}
+        <span className="link pb-0.5">{t.nav[id]}</span>
       </a>
     ));
 
@@ -95,7 +113,7 @@ export function Header({ locale, t }: Props) {
           ))}
         </div>
         <button type="button" onClick={toggleTheme} aria-label={t.theme} title={t.theme} className="grid size-11 shrink-0 place-items-center rounded-full transition-colors hover:bg-container-high">
-          <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
+          <svg viewBox="0 0 24 24" className="size-5 transition-transform duration-700 ease-luxe dark:rotate-180" aria-hidden="true">
             <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2" />
             <path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" />
           </svg>

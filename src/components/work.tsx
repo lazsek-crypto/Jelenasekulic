@@ -1,10 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
-import { categories, projects, selectedCount, type Category, type Project } from "@/data/projects";
+import { categories, demoCover, projects, selectedCount, type Category, type Project } from "@/data/projects";
 import type { Dictionary, Locale } from "@/lib/i18n";
+import { runTransition } from "@/lib/transition";
+import { Arrow } from "./arrow";
+import { Archive } from "./archive";
 import { ProjectSheet } from "./project-sheet";
 
 const HASH = "#project-";
@@ -80,11 +83,7 @@ export function Work({ locale, t }: { locale: Locale; t: Dictionary }) {
 
   const changeFilter = (next: Filter) => {
     if (next === filter) return;
-    if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setFilter(next);
-      return;
-    }
-    document.startViewTransition(() => flushSync(() => setFilter(next)));
+    runTransition("filter", () => flushSync(() => setFilter(next)));
   };
 
   const visible = filters.find(({ id }) => id === filter)?.items ?? projects;
@@ -113,91 +112,70 @@ export function Work({ locale, t }: { locale: Locale; t: Dictionary }) {
       </div>
       {hasDemoCovers && <p className="mt-4 text-[0.9375rem] text-ink-muted">{t.demoNote}</p>}
 
-      <ul ref={grid} className="mt-8 grid gap-x-8 gap-y-12 md:grid-cols-2 lg:gap-x-10 lg:gap-y-16">
-        {visible.map((project) => (
-          <li key={project.id} data-card style={{ viewTransitionName: `card-${project.slug}` }}>
-            <ProjectCard project={project} locale={locale} t={t} onOpen={() => show(project)} />
+      <ul ref={grid} className="mt-10 grid gap-x-6 gap-y-12 md:grid-cols-12 lg:gap-x-10 lg:gap-y-20">
+        {visible.map((project, index) => (
+          <li
+            key={project.id}
+            data-card
+            // Wide and narrow swap sides on every row.
+            className={index % 4 === 0 || index % 4 === 3 ? "md:col-span-7" : "md:col-span-5"}
+            style={{ "--card": `card-${project.slug}` } as CSSProperties}
+          >
+            <ProjectCard project={project} index={index} locale={locale} t={t} onOpen={() => show(project)} />
           </li>
         ))}
       </ul>
 
-      {filter === "selected" && archive.length > 0 && (
-        <div className="mt-24 md:mt-32">
-          <h3 className="flex items-baseline gap-3 text-2xl tracking-tight md:text-3xl">
-            {t.archiveTitle}
-            <span className="font-mono text-[0.8125rem] font-normal tracking-normal text-ink-muted">{archive.length}</span>
-          </h3>
-          <ul className="mt-6 border-b border-line">
-            {archive.map((project) => (
-              <li key={project.id} className="border-t border-line">
-                <button
-                  type="button"
-                  onClick={() => show(project)}
-                  aria-haspopup="dialog"
-                  className="group grid w-full grid-cols-[1fr_auto] items-baseline gap-x-4 py-5 text-left transition-colors hover:text-accent md:grid-cols-[4fr_5fr_3fr]"
-                >
-                  <span className="font-display text-xl font-medium tracking-tight md:text-2xl">{project.title}</span>
-                  <span className="col-start-1 text-ink-muted md:col-start-2">{project.subject?.[locale]}</span>
-                  <span className="col-start-2 row-start-1 flex items-center justify-end gap-4 font-mono text-[0.8125rem] md:col-start-3 md:justify-between">
-                    {t.categories[project.category]}
-                    <Arrow className="hidden md:block" />
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      {filter === "selected" && <Archive items={archive} locale={locale} t={t} onOpen={show} />}
 
       <ProjectSheet project={selected} open={open} onClose={close} locale={locale} t={t} />
     </>
   );
 }
 
-type CardProps = { project: Project; locale: Locale; t: Dictionary; onOpen: () => void };
+type CardProps = { project: Project; index: number; locale: Locale; t: Dictionary; onOpen: () => void };
 
-function ProjectCard({ project, locale, t, onOpen }: CardProps) {
+function ProjectCard({ project, index, locale, t, onOpen }: CardProps) {
   const [imageFailed, setImageFailed] = useState(false);
-  const demo = `/demo/${project.slug}.svg`;
+  const demo = demoCover(project);
   const src = imageFailed ? demo : (project.image ?? demo);
 
   return (
     <article className="group relative">
-      <div className="relative aspect-[404/316] overflow-hidden rounded-[28px] bg-container after:absolute after:inset-0 after:rounded-[28px] after:border after:border-black/5 dark:after:border-white/10">
-        <Image
-          src={src}
-          alt=""
-          fill
-          // The demo covers are SVG and need no resizing.
-          unoptimized={src === demo}
-          onError={() => setImageFailed(true)}
-          sizes="(min-width: 1360px) 636px, (min-width: 768px) 47vw, 94vw"
-          className="object-cover transition-transform duration-700 ease-emphasized motion-safe:group-hover:scale-[1.03]"
-        />
+      <div className="relative aspect-[404/316] overflow-hidden rounded-[28px] bg-container after:absolute after:inset-0 after:rounded-[28px] after:border after:border-black/5 md:aspect-auto md:h-80 lg:h-[34rem] dark:after:border-white/10">
+        <div className="absolute inset-0 transition-transform duration-700 ease-luxe motion-safe:group-hover:scale-[1.03]">
+          <Image
+            src={src}
+            alt=""
+            fill
+            // The demo covers are SVG and need no resizing.
+            unoptimized={src === demo}
+            onError={() => setImageFailed(true)}
+            sizes="(min-width: 1360px) 830px, (min-width: 768px) 64vw, 94vw"
+            className="drift object-cover"
+          />
+        </div>
+        <span
+          aria-hidden="true"
+          className="absolute right-5 bottom-5 z-10 hidden translate-y-3 items-center gap-2 rounded-full bg-surface px-5 py-3 text-[0.9375rem] font-medium text-ink opacity-0 transition duration-500 ease-luxe group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:translate-y-0 group-hover:opacity-100 md:flex"
+        >
+          {t.viewCase}
+          <Arrow className="size-4 transition-transform duration-500 ease-luxe group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+        </span>
       </div>
-      <div className="mt-4 flex items-baseline justify-between gap-4">
-        <div>
-          <h3 className="text-xl tracking-tight md:text-2xl">
+      <div className="mt-5 grid grid-cols-[2.25rem_1fr_auto] items-baseline gap-x-2 font-mono text-[0.8125rem] text-ink-muted">
+        <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+        <div className="font-sans text-base">
+          <h3 className="text-2xl tracking-tight text-ink md:text-3xl">
             {/* The button covers the whole card. */}
             <button type="button" onClick={onOpen} aria-haspopup="dialog" className="text-left after:absolute after:inset-0 after:rounded-[28px]">
               {project.title}
             </button>
           </h3>
-          {project.subject && <p className="mt-0.5 text-ink-muted">{project.subject[locale]}</p>}
+          {project.subject && <p className="mt-1">{project.subject[locale]}</p>}
         </div>
-        <p className="flex shrink-0 items-center gap-2 font-mono text-[0.8125rem] text-ink-muted">
-          <Arrow className="hidden opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 md:block" />
-          {t.categories[project.category]}
-        </p>
+        <span>{t.categories[project.category]}</span>
       </div>
     </article>
-  );
-}
-
-function Arrow({ className }: { className: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className={`size-5 shrink-0 ${className}`} aria-hidden="true">
-      <path d="M6 18L18 6M8 6h10v10" />
-    </svg>
   );
 }

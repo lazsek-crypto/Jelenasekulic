@@ -26,7 +26,7 @@ const drawings = [
 
 export function ServiceIcon({ index }: { index: number }) {
   return (
-    <svg viewBox="0 0 120 110" className="h-24 w-auto self-start" aria-hidden="true">
+    <svg viewBox="0 0 120 110" className="h-24 w-auto shrink-0 lg:h-32" aria-hidden="true">
       {drawings[index]}
     </svg>
   );
