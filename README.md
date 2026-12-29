@@ -12,12 +12,11 @@ npm run build
 
 | Šta | Gdje |
 | --- | --- |
-| Projekti (naslov, opis, godina, Behance link) | `src/data/projects.ts` |
-| Slike projekata | `public/work/<slug>/` |
+| Projekti i naslovne slike | `src/data/projects.ts` |
 | Email, Behance i LinkedIn | `src/data/site.ts` |
 | Svi tekstovi, EN i ME | `src/lib/i18n.ts` |
 | Boje i teme | `src/app/globals.css` |
 
-Projekat bez slika vodi pravo na Behance. Uputstvo za dodavanje slika je na vrhu fajla `src/data/projects.ts`.
+Klik na projekat otvara Behance embed. Uputstvo za naslovne slike je na vrhu fajla `src/data/projects.ts`.
 
 Engleski je na `/`, crnogorski na `/me`.

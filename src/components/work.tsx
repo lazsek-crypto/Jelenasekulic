@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { categories, projects, type Category, type DetailedProject, type Project } from "@/data/projects";
+import { categories, projects, type Category, type Project } from "@/data/projects";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { ProjectSheet } from "./project-sheet";
 
@@ -15,7 +15,6 @@ const narrow = "md:col-span-5";
 const third = "md:col-span-4";
 const layout = [wide, narrow, third, third, third, narrow, wide, "md:col-span-12"];
 
-const isDetailed = (project: Project): project is DetailedProject => Boolean(project.details);
 const usedCategories = categories.filter((id) => projects.some((project) => project.category === id));
 
 // Colours for projects that have no cover image yet.
@@ -51,7 +50,7 @@ function useReveal(ref: React.RefObject<HTMLElement | null>) {
 export function Work({ locale, t }: { locale: Locale; t: Dictionary }) {
   const grid = useRef<HTMLUListElement>(null);
   const [filter, setFilter] = useState<Category | "all">("all");
-  const [selected, setSelected] = useState<DetailedProject | null>(null);
+  const [selected, setSelected] = useState<Project | null>(null);
   const [open, setOpen] = useState(false);
   const pushed = useRef(false);
   useReveal(grid);
@@ -60,7 +59,7 @@ export function Work({ locale, t }: { locale: Locale; t: Dictionary }) {
   useEffect(() => {
     const sync = () => {
       const slug = location.hash.startsWith(HASH) ? location.hash.slice(HASH.length) : null;
-      const project = projects.filter(isDetailed).find((item) => item.slug === slug);
+      const project = projects.find((item) => item.slug === slug);
       if (project) setSelected(project);
       else pushed.current = false;
       setOpen(Boolean(project));
@@ -70,7 +69,7 @@ export function Work({ locale, t }: { locale: Locale; t: Dictionary }) {
     return () => window.removeEventListener("popstate", sync);
   }, []);
 
-  const show = (project: DetailedProject) => {
+  const show = (project: Project) => {
     history.pushState(null, "", `${HASH}${project.slug}`);
     pushed.current = true;
     setSelected(project);
@@ -117,11 +116,7 @@ export function Work({ locale, t }: { locale: Locale; t: Dictionary }) {
           const span = layout[index % layout.length];
           return (
             <li key={project.slug} data-card className={span} style={{ viewTransitionName: `card-${project.slug}` }}>
-              {isDetailed(project) ? (
-                <ImageCard project={project} span={span} locale={locale} t={t} onOpen={() => show(project)} />
-              ) : (
-                <TypeCard project={project} tone={tones[projects.indexOf(project) % tones.length]} locale={locale} t={t} />
-              )}
+              <ProjectCard project={project} span={span} locale={locale} t={t} onOpen={() => show(project)} />
             </li>
           );
         })}
@@ -132,34 +127,34 @@ export function Work({ locale, t }: { locale: Locale; t: Dictionary }) {
   );
 }
 
-/** A project without images: its name set large, linking straight to Behance. */
-function TypeCard({ project, tone, locale, t }: { project: Project; tone: string; locale: Locale; t: Dictionary }) {
-  return (
-    <a
-      href={project.behance}
-      target="_blank"
-      rel="noopener"
-      className={`group flex h-full min-h-60 flex-col justify-between gap-10 rounded-[28px] p-6 md:min-h-72 md:p-7 lg:min-h-80 ${tone}`}
-    >
-      <span className="flex items-start justify-between gap-4 font-mono text-[0.8125rem]">
-        {t.categories[project.category]}
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="size-7 shrink-0 transition-transform duration-500 ease-emphasized motion-safe:group-hover:translate-x-1 motion-safe:group-hover:-translate-y-1" aria-hidden="true">
-          <path d="M6 18L18 6M8 6h10v10" />
-        </svg>
-      </span>
-      <span>
-        <span className="block font-display text-5xl leading-none font-medium tracking-[-0.03em] text-balance md:text-4xl lg:text-5xl xl:text-6xl">{project.title}</span>
-        {project.subject && <span className="mt-3 block text-lg">{project.subject[locale]}</span>}
-        <span className="sr-only"> Behance {t.newTab}</span>
-      </span>
-    </a>
-  );
-}
+type CardProps = { project: Project; span: string; locale: Locale; t: Dictionary; onOpen: () => void };
 
-type ImageCardProps = { project: DetailedProject; span: string; locale: Locale; t: Dictionary; onOpen: () => void };
+function ProjectCard({ project, span, locale, t, onOpen }: CardProps) {
+  const [coverFailed, setCoverFailed] = useState(false);
 
-function ImageCard({ project, span, locale, t, onOpen }: ImageCardProps) {
-  const cover = project.details.images[0];
+  // Without a cover, or if the cover cannot load, the name becomes the image.
+  if (!project.cover || coverFailed) {
+    return (
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-haspopup="dialog"
+        className={`group flex h-full min-h-60 w-full flex-col justify-between gap-10 rounded-[28px] p-6 text-left md:min-h-72 md:p-7 lg:min-h-80 ${tones[projects.indexOf(project) % tones.length]}`}
+      >
+        <span className="flex w-full items-start justify-between gap-4 font-mono text-[0.8125rem]">
+          {t.categories[project.category]}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="size-7 shrink-0 transition-transform duration-500 ease-emphasized motion-safe:group-hover:rotate-90" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </span>
+        <span>
+          <span className="block font-display text-5xl leading-none font-medium tracking-[-0.03em] text-balance md:text-4xl lg:text-5xl xl:text-6xl">{project.title}</span>
+          {project.subject && <span className="mt-3 block text-lg">{project.subject[locale]}</span>}
+        </span>
+      </button>
+    );
+  }
+
   const full = span === layout[7];
   return (
     <button type="button" onClick={onOpen} aria-haspopup="dialog" className="group block w-full rounded-[28px] pb-6 text-left">
@@ -169,9 +164,10 @@ function ImageCard({ project, span, locale, t, onOpen }: ImageCardProps) {
         }`}
       >
         <Image
-          src={cover.src}
-          alt={cover.alt[locale]}
+          src={project.cover}
+          alt=""
           fill
+          onError={() => setCoverFailed(true)}
           sizes={`(min-width: 1360px) ${full ? "1312px" : span === wide ? "760px" : span === narrow ? "640px" : "470px"}, (min-width: 768px) ${full ? "96vw" : span === third ? "46vw" : "56vw"}, 94vw`}
           className="object-cover transition-transform duration-700 ease-emphasized motion-safe:group-hover:scale-105"
         />
@@ -181,10 +177,7 @@ function ImageCard({ project, span, locale, t, onOpen }: ImageCardProps) {
           <span className="block font-display text-2xl font-medium tracking-tight">{project.title}</span>
           {project.subject && <span className="mt-0.5 block text-ink-muted">{project.subject[locale]}</span>}
         </span>
-        <span className="mt-1.5 shrink-0 text-right font-mono text-[0.8125rem] text-ink-muted">
-          <span className="block text-ink">{t.categories[project.category]}</span>
-          <span className="mt-1 block">{project.details.year}</span>
-        </span>
+        <span className="mt-1.5 shrink-0 font-mono text-[0.8125rem]">{t.categories[project.category]}</span>
       </span>
     </button>
   );
