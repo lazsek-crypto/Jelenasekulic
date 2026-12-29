@@ -1,0 +1,226 @@
+@import "tailwindcss";
+
+:root {
+  --surface: #faf9f6;
+  --container: #f2f0eb;
+  --container-high: #e8e5de;
+  --ink: #18181b;
+  --ink-muted: #56555c;
+  --line: #dcd8cf;
+  --accent: #2742c7;
+  --on-accent: #ffffff;
+  --accent-soft: #dfe3fa;
+  --on-accent-soft: #15257a;
+  --band: #2742c7;
+  --on-band: #ffffff;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --surface: #0f0f11;
+  --container: #1a1a1e;
+  --container-high: #27272c;
+  --ink: #f4f4f5;
+  --ink-muted: #a9a9b2;
+  --line: #303036;
+  --accent: #aab7ff;
+  --on-accent: #0f1a5c;
+  --accent-soft: #28326e;
+  --on-accent-soft: #dfe3fa;
+  --band: #28326e;
+  --on-band: #eef0ff;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-container: var(--container);
+  --color-container-high: var(--container-high);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent-soft: var(--on-accent-soft);
+  --color-band: var(--band);
+  --color-on-band: var(--on-band);
+  --font-display: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  --default-transition-duration: 300ms;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 6rem;
+    scrollbar-gutter: stable;
+    background: var(--surface);
+  }
+  html:has(dialog[open]) {
+    overflow: hidden;
+    /* Tints the reserved scrollbar strip to match the backdrop. */
+    background: color-mix(in srgb, var(--surface), #000 50%);
+  }
+  body {
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-sans);
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  button {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-3 text-center text-base font-medium transition-[background-color,border-radius,color];
+  }
+  /* M3 Expressive shape change on press. */
+  .btn:active {
+    border-radius: 14px;
+  }
+  .btn-filled {
+    @apply bg-accent text-on-accent hover:bg-[color-mix(in_oklab,var(--accent),var(--ink)_18%)];
+  }
+  .btn-outlined {
+    @apply border border-line text-ink hover:bg-container-high;
+  }
+
+  /* The accent on the ć leans in once, then answers the pointer. */
+  .accent-stroke {
+    transform-box: fill-box;
+    transform-origin: 10% 90%;
+    transition: transform 500ms var(--ease-emphasized);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-mark .accent-stroke {
+      animation: lean 1100ms var(--ease-emphasized) 200ms backwards;
+    }
+    @media (hover: hover) {
+      .hero-mark:hover .accent-stroke {
+        transform: rotate(-24deg);
+      }
+      .logo:hover .accent-stroke {
+        transform: rotate(-24deg);
+      }
+    }
+  }
+
+  /* Only cards that start below the fold get this attribute (see work.tsx). */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-reveal] {
+      transition: transform 700ms var(--ease-emphasized);
+    }
+    [data-reveal="out"] {
+      transform: translateY(56px) scale(0.96);
+    }
+  }
+
+  .sheet {
+    position: fixed;
+    inset: auto 0 0 0;
+    width: 100%;
+    max-width: none;
+    height: 94dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    color: var(--ink);
+    background: var(--surface);
+    border-radius: 28px 28px 0 0;
+    transform: translateY(100%);
+    transition:
+      transform 450ms var(--ease-emphasized),
+      overlay 450ms allow-discrete,
+      display 450ms allow-discrete;
+  }
+  .sheet::backdrop {
+    background: rgb(0 0 0 / 0);
+    transition:
+      background-color 450ms var(--ease-emphasized),
+      overlay 450ms allow-discrete,
+      display 450ms allow-discrete;
+  }
+  .sheet[open] {
+    transform: none;
+  }
+  .sheet[open]::backdrop {
+    background: rgb(0 0 0 / 0.5);
+  }
+  @starting-style {
+    .sheet[open] {
+      transform: translateY(100%);
+    }
+    .sheet[open]::backdrop {
+      background: rgb(0 0 0 / 0);
+    }
+  }
+  @media (width >= 48rem) {
+    .sheet {
+      inset: 12px 12px 12px auto;
+      width: min(720px, calc(100vw - 24px));
+      height: auto;
+      border-radius: 28px;
+      transform: translateX(calc(100% + 24px));
+    }
+    @starting-style {
+      .sheet[open] {
+        transform: translateX(calc(100% + 24px));
+      }
+    }
+  }
+}
+
+@keyframes lean {
+  from {
+    transform: rotate(52deg);
+  }
+}
+
+::view-transition-group(*) {
+  animation-duration: 450ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
