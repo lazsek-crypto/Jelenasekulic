@@ -18,7 +18,6 @@ npm run build
 | Svi tekstovi, EN i ME | `src/lib/i18n.ts` |
 | Boje i teme | `src/app/globals.css` |
 
-Projekti sa `sample: true` su izmišljeni primjeri i na sajtu nose oznaku "Sample" / "Primjer".
-Uputstvo za zamjenu je na vrhu fajla `src/data/projects.ts`.
+Projekat bez slika vodi pravo na Behance. Uputstvo za dodavanje slika je na vrhu fajla `src/data/projects.ts`.
 
 Engleski je na `/`, crnogorski na `/me`.

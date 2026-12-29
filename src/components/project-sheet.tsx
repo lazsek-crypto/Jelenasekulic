@@ -2,13 +2,12 @@
 
 import Image from "next/image";
 import { useEffect, useRef } from "react";
-import type { Project } from "@/data/projects";
-import { site } from "@/data/site";
+import type { DetailedProject, ProjectImage } from "@/data/projects";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { ExternalLink } from "./external-link";
 
 type Props = {
-  project: Project | null;
+  project: DetailedProject | null;
   open: boolean;
   onClose: () => void;
   locale: Locale;
@@ -52,14 +51,14 @@ export function ProjectSheet({ project, open, onClose, locale, t }: Props) {
           </div>
 
           <div ref={scroller} className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 md:px-8 md:py-8">
-            <Figure image={project.images[0]} locale={locale} />
+            <Figure image={project.details.images[0]} locale={locale} />
             <div className="px-2 md:px-0">
-              <p className="mt-6 text-lg leading-relaxed">{project.summary[locale]}</p>
+              <p className="mt-6 text-lg leading-relaxed">{project.details.summary[locale]}</p>
               <dl className="mt-6 grid gap-x-6 gap-y-4 border-t border-line pt-5 sm:grid-cols-[1.4fr_1fr_auto]">
                 {[
-                  [t.role, project.role[locale]],
+                  [t.role, project.details.role[locale]],
                   [t.category, t.categories[project.category]],
-                  [t.year, project.year],
+                  [t.year, project.details.year],
                 ].map(([label, value]) => (
                   <div key={label}>
                     <dt className="font-mono text-[0.8125rem] text-ink-muted">{label}</dt>
@@ -67,10 +66,9 @@ export function ProjectSheet({ project, open, onClose, locale, t }: Props) {
                   </div>
                 ))}
               </dl>
-              {project.sample && <p className="mt-6 rounded-2xl bg-accent-soft px-5 py-4 text-on-accent-soft">{t.sampleNote}</p>}
             </div>
             <div className="mt-6 grid gap-4">
-              {project.images.slice(1).map((image) => (
+              {project.details.images.slice(1).map((image) => (
                 <Figure key={image.src} image={image} locale={locale} />
               ))}
             </div>
@@ -78,7 +76,7 @@ export function ProjectSheet({ project, open, onClose, locale, t }: Props) {
 
           <div className="border-t border-line p-4 md:px-8">
             <ExternalLink href={project.behance} newTab={t.newTab} className="btn btn-filled w-full">
-              {project.behance === site.behance ? t.viewBehanceProfile : t.viewBehance}
+              {t.viewBehance}
             </ExternalLink>
           </div>
         </div>
@@ -87,7 +85,7 @@ export function ProjectSheet({ project, open, onClose, locale, t }: Props) {
   );
 }
 
-function Figure({ image, locale }: { image: Project["images"][number]; locale: Locale }) {
+function Figure({ image, locale }: { image: ProjectImage; locale: Locale }) {
   return (
     <div className="relative aspect-[4/3] overflow-hidden rounded-[20px] bg-container">
       <Image src={image.src} alt={image.alt[locale]} fill sizes="(min-width: 768px) 656px, 94vw" className="object-cover" />

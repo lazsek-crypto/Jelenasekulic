@@ -5,8 +5,7 @@ export const site = {
   behance: "https://www.behance.net/jelenasekulic",
   linkedin: "https://www.linkedin.com/in/jelena-sekulic",
   /**
-   * Upišite Jeleninu email adresu ovdje, npr. "ime@domen.com".
-   * Dok je prazno, sajt ne prikazuje email i kontakt vodi na LinkedIn.
+   * Prikazuje se u kontakt sekciji. Ako je prazno, kontakt vodi na LinkedIn.
    */
-  email: "",
+  email: "jelsek@gmail.com",
 };
