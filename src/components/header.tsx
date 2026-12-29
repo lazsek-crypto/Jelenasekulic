@@ -69,7 +69,9 @@ export function Header({ locale, t }: Props) {
     ));
 
   return (
-    <header className="sticky top-3 z-40 mx-auto w-[calc(100%-1.5rem)] max-w-5xl rounded-[32px] border border-line bg-container">
+    // The page fades out behind the bar, so nothing shows through around it.
+    <header className="pointer-events-none sticky top-0 z-40 bg-linear-to-b from-surface from-60% to-transparent px-4 pt-3 pb-5 md:px-6">
+      <div className="pointer-events-auto mx-auto max-w-6xl rounded-[32px] border border-line bg-container">
       <div className="flex items-center gap-1 p-1.5 pl-4 sm:gap-2 sm:p-2 sm:pl-5">
         <a href="#top" className="logo mr-auto rounded-full py-2 font-display text-base font-medium tracking-tight whitespace-nowrap sm:text-lg">
           Jelena Sekulić
@@ -113,6 +115,7 @@ export function Header({ locale, t }: Props) {
       <nav id="mobile-nav" aria-label={t.mainNav} hidden={!open} className="border-t border-line p-2 md:hidden">
         <div className="flex flex-col font-display text-2xl">{links("px-4 py-3")}</div>
       </nav>
+      </div>
     </header>
   );
 }

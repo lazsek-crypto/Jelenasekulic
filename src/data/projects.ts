@@ -1,7 +1,8 @@
 /**
  * PROJEKTI
  *
- * Redoslijed u nizu je redoslijed na sajtu. Klik na karticu otvara zvanični
+ * Redoslijed u nizu je redoslijed na sajtu. Prvih 6 su istaknuti radovi
+ * (`selectedCount`), a ostali stoje u arhivi ispod njih. Klik na karticu otvara zvanični
  * Behance embed projekta, pa slike u galeriji uvijek prate Behance.
  *
  * NASLOVNA SLIKA: kartica sama prikazuje naslovnu sa Behance-a. Za oštriju i
@@ -18,6 +19,9 @@ import type { Locale } from "@/lib/i18n";
 /** Filter prikazuje samo kategorije koje imaju bar jedan projekat. */
 export const categories = ["branding", "identity", "digital", "editorial", "illustration"] as const;
 export type Category = (typeof categories)[number];
+
+/** Koliko projekata sa vrha liste je istaknuto. */
+export const selectedCount = 6;
 
 export type Project = {
   id: number;

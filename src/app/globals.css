@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 :root {
   --surface: #faf9f6;
   --container: #f2f0eb;
@@ -137,6 +139,11 @@
     }
   }
 
+  .skeleton {
+    background: linear-gradient(100deg, transparent 30%, var(--container-high) 50%, transparent 70%) 0 0 / 250% 100%;
+    animation: shimmer 1600ms linear infinite;
+  }
+
   .sheet {
     position: fixed;
     inset: auto 0 0 0;
@@ -190,6 +197,15 @@
         transform: translateX(calc(100% + 24px));
       }
     }
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 125% 0;
+  }
+  to {
+    background-position: -25% 0;
   }
 }
 
