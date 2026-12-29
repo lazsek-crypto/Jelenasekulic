@@ -5,19 +5,27 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { categories, projects, type Category, type Project } from "@/data/projects";
 import type { Dictionary, Locale } from "@/lib/i18n";
+import { BehancePreview } from "./behance-preview";
 import { ProjectSheet } from "./project-sheet";
 
 const HASH = "#project-";
 
-// Bento rhythm on a 12-column grid. It repeats if more projects are added.
-const wide = "md:col-span-7";
-const narrow = "md:col-span-5";
-const third = "md:col-span-4";
-const layout = [wide, narrow, third, third, third, narrow, wide, "md:col-span-12"];
+/**
+ * Rows of three with one or two rows of two mixed in, so every row is full
+ * for any number of projects. Returns a 12-column span per card.
+ */
+function spans(count: number) {
+  const pairs = count === 1 ? 1 : (3 - (count % 3)) % 3;
+  const triples = (count - pairs * 2) / 3;
+  const rows = Array.from({ length: Math.max(0, triples) }, () => 3);
+  if (pairs > 0) rows.unshift(2);
+  if (pairs > 1) rows.splice(Math.ceil(rows.length / 2), 0, 2);
+  return rows.flatMap((size) => Array.from({ length: size }, () => 12 / size));
+}
 
 const usedCategories = categories.filter((id) => projects.some((project) => project.category === id));
 
-// Colours for projects that have no cover image yet.
+// Shown under the preview while it loads, or if the browser blocks it.
 const tones = [
   "bg-band text-on-band",
   "bg-container text-ink",
@@ -94,6 +102,7 @@ export function Work({ locale, t }: { locale: Locale; t: Dictionary }) {
   };
 
   const visible = projects.filter((project) => filter === "all" || project.category === filter);
+  const columns = spans(visible.length);
 
   return (
     <>
@@ -111,12 +120,20 @@ export function Work({ locale, t }: { locale: Locale; t: Dictionary }) {
         ))}
       </div>
 
-      <ul ref={grid} className="mt-8 grid gap-4 md:grid-cols-12 lg:gap-5">
-        {visible.map((project, index) => {
-          const span = layout[index % layout.length];
+      <ul ref={grid} className="mt-8 grid gap-x-4 gap-y-9 md:grid-cols-2 lg:grid-cols-12 lg:gap-x-5 lg:gap-y-12">
+        {projects.map((project) => {
+          // Filtered-out cards stay mounted, so their previews do not load again.
+          const position = visible.indexOf(project);
+          const half = columns[position] === 6;
           return (
-            <li key={project.slug} data-card className={span} style={{ viewTransitionName: `card-${project.slug}` }}>
-              <ProjectCard project={project} span={span} locale={locale} t={t} onOpen={() => show(project)} />
+            <li
+              key={project.id}
+              data-card
+              hidden={position < 0}
+              className={half ? "lg:col-span-6" : "lg:col-span-4"}
+              style={{ viewTransitionName: `card-${project.slug}` }}
+            >
+              <ProjectCard project={project} half={half} locale={locale} t={t} onOpen={() => show(project)} />
             </li>
           );
         })}
@@ -127,58 +144,53 @@ export function Work({ locale, t }: { locale: Locale; t: Dictionary }) {
   );
 }
 
-type CardProps = { project: Project; span: string; locale: Locale; t: Dictionary; onOpen: () => void };
+type CardProps = { project: Project; half: boolean; locale: Locale; t: Dictionary; onOpen: () => void };
 
-function ProjectCard({ project, span, locale, t, onOpen }: CardProps) {
-  const [coverFailed, setCoverFailed] = useState(false);
+function ProjectCard({ project, half, locale, t, onOpen }: CardProps) {
+  const [imageFailed, setImageFailed] = useState(false);
+  const image = imageFailed ? undefined : project.localImage;
 
-  // Without a cover, or if the cover cannot load, the name becomes the image.
-  if (!project.cover || coverFailed) {
-    return (
-      <button
-        type="button"
-        onClick={onOpen}
-        aria-haspopup="dialog"
-        className={`group flex h-full min-h-60 w-full flex-col justify-between gap-10 rounded-[28px] p-6 text-left md:min-h-72 md:p-7 lg:min-h-80 ${tones[projects.indexOf(project) % tones.length]}`}
-      >
-        <span className="flex w-full items-start justify-between gap-4 font-mono text-[0.8125rem]">
-          {t.categories[project.category]}
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="size-7 shrink-0 transition-transform duration-500 ease-emphasized motion-safe:group-hover:rotate-90" aria-hidden="true">
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-        </span>
-        <span>
-          <span className="block font-display text-5xl leading-none font-medium tracking-[-0.03em] text-balance md:text-4xl lg:text-5xl xl:text-6xl">{project.title}</span>
-          {project.subject && <span className="mt-3 block text-lg">{project.subject[locale]}</span>}
-        </span>
-      </button>
-    );
-  }
-
-  const full = span === layout[7];
   return (
-    <button type="button" onClick={onOpen} aria-haspopup="dialog" className="group block w-full rounded-[28px] pb-6 text-left">
-      <span
-        className={`relative block aspect-[4/3] overflow-hidden rounded-[28px] bg-container md:aspect-auto ${
-          span === third ? "md:h-72 lg:h-88" : "md:h-80 lg:h-[30rem]"
-        }`}
+    <article className="group relative">
+      <div
+        className={`relative flex aspect-[404/316] flex-col justify-between overflow-hidden rounded-[24px] p-6 md:p-7 ${tones[projects.indexOf(project) % tones.length]}`}
       >
-        <Image
-          src={project.cover}
-          alt=""
-          fill
-          onError={() => setCoverFailed(true)}
-          sizes={`(min-width: 1360px) ${full ? "1312px" : span === wide ? "760px" : span === narrow ? "640px" : "470px"}, (min-width: 768px) ${full ? "96vw" : span === third ? "46vw" : "56vw"}, 94vw`}
-          className="object-cover transition-transform duration-700 ease-emphasized motion-safe:group-hover:scale-105"
-        />
-      </span>
-      <span className="mt-4 flex items-start justify-between gap-4 px-2">
-        <span>
-          <span className="block font-display text-2xl font-medium tracking-tight">{project.title}</span>
-          {project.subject && <span className="mt-0.5 block text-ink-muted">{project.subject[locale]}</span>}
+        <span className="font-mono text-[0.8125rem]" aria-hidden="true">
+          {t.categories[project.category]}
         </span>
-        <span className="mt-1.5 shrink-0 font-mono text-[0.8125rem]">{t.categories[project.category]}</span>
-      </span>
-    </button>
+        <span className="font-display text-5xl leading-none font-medium tracking-[-0.03em] text-balance md:text-4xl lg:text-5xl" aria-hidden="true">
+          {project.title}
+        </span>
+        <div className="absolute inset-0 transition-transform duration-700 ease-emphasized motion-safe:group-hover:scale-[1.03]">
+          {image ? (
+            <Image
+              src={image}
+              alt=""
+              fill
+              onError={() => setImageFailed(true)}
+              sizes={`(min-width: 1360px) ${half ? "650px" : "430px"}, (min-width: 1024px) ${half ? "48vw" : "32vw"}, (min-width: 768px) 48vw, 94vw`}
+              className="object-cover"
+            />
+          ) : (
+            <BehancePreview id={project.id} />
+          )}
+        </div>
+      </div>
+      <div className="mt-4 flex items-start justify-between gap-4 px-2">
+        <div>
+          <h3 className="text-2xl tracking-tight">
+            {/* The button covers the whole card, so a tap never lands in the iframe. */}
+            <button type="button" onClick={onOpen} aria-haspopup="dialog" className="text-left after:absolute after:inset-0 after:rounded-[24px]">
+              {project.title}
+            </button>
+          </h3>
+          {project.subject && <p className="mt-0.5 text-ink-muted">{project.subject[locale]}</p>}
+          <p className="mt-2 font-mono text-[0.8125rem] text-ink-muted">{t.categories[project.category]}</p>
+        </div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="mt-1 size-6 shrink-0 transition-transform duration-500 ease-emphasized motion-safe:group-hover:translate-x-1 motion-safe:group-hover:-translate-y-1" aria-hidden="true">
+          <path d="M6 18L18 6M8 6h10v10" />
+        </svg>
+      </div>
+    </article>
   );
 }

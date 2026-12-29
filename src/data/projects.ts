@@ -4,12 +4,11 @@
  * Redoslijed u nizu je redoslijed na sajtu. Klik na karticu otvara zvanični
  * Behance embed projekta, pa slike u galeriji uvijek prate Behance.
  *
- * NASLOVNA SLIKA: dodajte `cover` projektu. Može biti:
- *  - adresa slike sa Behance-a (desni klik na sliku > Copy image address), npr.
- *      cover: "https://mir-s3-cdn-cf.behance.net/project_modules/....jpg",
- *  - ili fajl u folderu public/work, npr.
- *      cover: "/work/sherpas.jpg",
- * Preporuka je 1600 px širine ili više. Bez `cover` kartica prikazuje naziv.
+ * NASLOVNA SLIKA: kartica sama prikazuje naslovnu sa Behance-a. Za oštriju i
+ * bržu sliku, bez Behance trake preko nje, dodajte projektu `localImage`:
+ *      localImage: "/projects/174548267.jpg",
+ * a fajl stavite u folder public/projects. Radi i adresa slike sa Behance-a
+ * (https://mir-s3-cdn-cf.behance.net/...). Preporuka: 1600 x 1252 px ili više.
  *
  * NOVI PROJEKAT: kopirajte jedan blok. `id` je broj iz Behance linka:
  *  behance.net/gallery/<id>/<Naziv>
@@ -28,7 +27,8 @@ export type Project = {
   subject?: Record<Locale, string>;
   category: Category;
   behance: string;
-  cover?: string;
+  /** Ako postoji, prikazuje se umjesto Behance pregleda. */
+  localImage?: string;
 };
 
 export const projects: Project[] = [
@@ -52,7 +52,6 @@ export const projects: Project[] = [
     id: 139281975,
     slug: "dr-trade",
     title: "Dr Trade",
-    subject: { en: "Visual identity", me: "Vizuelni identitet" },
     category: "identity",
     behance: "https://www.behance.net/gallery/139281975/Dr-Trade-Visual-Identity",
   },
@@ -84,7 +83,6 @@ export const projects: Project[] = [
     id: 86332327,
     slug: "simtex",
     title: "Simtex",
-    subject: { en: "Visual identity", me: "Vizuelni identitet" },
     category: "identity",
     behance: "https://www.behance.net/gallery/86332327/Simtex-visual-identity",
   },
@@ -123,7 +121,6 @@ export const projects: Project[] = [
     id: 70487557,
     slug: "domestico",
     title: "Domestico",
-    subject: { en: "Visual identity", me: "Vizuelni identitet" },
     category: "identity",
     behance: "https://www.behance.net/gallery/70487557/Domestico-I-visual-identity",
   },

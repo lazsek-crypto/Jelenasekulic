@@ -58,7 +58,7 @@ export function ProjectSheet({ project, open, onClose, locale, t }: Props) {
                 allow="fullscreen; clipboard-write"
                 allowFullScreen
                 referrerPolicy="strict-origin-when-cross-origin"
-                className="absolute inset-0 size-full border-0"
+                className="absolute inset-0 size-full border-0 [color-scheme:light]"
               />
             )}
           </div>
