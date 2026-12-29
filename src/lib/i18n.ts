@@ -24,8 +24,9 @@ const en = {
   archiveTitle: "Archive",
   categories: { selected: "Selected", all: "All", branding: "Branding", identity: "Visual Identity", digital: "Digital & Media", editorial: "Editorial", illustration: "Illustration" },
   close: "Close",
-  viewBehance: "Open full project on Behance",
-  loadingProject: "Loading the project from Behance",
+  viewBehance: "View full project on Behance",
+  loadingProject: "Project preview from Behance",
+  demoNote: "Covers are temporary illustrations. Open a project to see the real work.",
   behanceProfile: "Behance profile",
   aboutTitle: "One clear idea, then everything that follows from it.",
   aboutText: [
@@ -82,8 +83,9 @@ const me: Dictionary = {
   archiveTitle: "Arhiva",
   categories: { selected: "Izdvojeno", all: "Sve", branding: "Brending", identity: "Vizuelni identitet", digital: "Digital i mediji", editorial: "Editorijal", illustration: "Ilustracija" },
   close: "Zatvori",
-  viewBehance: "Otvorite cio projekat na Behance-u",
-  loadingProject: "Projekat se učitava sa Behance-a",
+  viewBehance: "Pogledajte cio projekat na Behance-u",
+  loadingProject: "Pregled projekta sa Behance-a",
+  demoNote: "Naslovne slike su privremene ilustracije. Otvorite projekat da vidite pravi rad.",
   behanceProfile: "Behance profil",
   aboutTitle: "Jedna jasna ideja, pa sve što iz nje slijedi.",
   aboutText: [

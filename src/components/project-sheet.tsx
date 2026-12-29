@@ -37,7 +37,6 @@ export function ProjectSheet({ project, open, onClose, locale, t }: Props) {
           <div className="flex items-center justify-between gap-4 border-b border-line py-3 pr-3 pl-6 md:pl-8">
             <h2 id="sheet-title" className="text-2xl tracking-tight">
               {project.title}
-              {project.subject && <span className="block font-sans text-base font-normal tracking-normal text-ink-muted">{project.subject[locale]}</span>}
             </h2>
             <button type="button" onClick={onClose} aria-label={t.close} className="grid size-12 shrink-0 place-items-center rounded-full transition-colors hover:bg-container-high">
               <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -46,7 +45,8 @@ export function ProjectSheet({ project, open, onClose, locale, t }: Props) {
             </button>
           </div>
 
-          <div className="relative flex-1 bg-container">
+          <div className="flex-1 overflow-y-auto overscroll-contain p-4 md:p-8">
+            <div className="relative aspect-[404/316] overflow-hidden rounded-[20px] bg-container">
             <p className="absolute inset-0 grid place-items-center px-6 text-center text-ink-muted">{t.loadingProject}</p>
             {/* Mounted only while the sheet is open, so the page itself never loads Behance. */}
             {open && (
@@ -61,6 +61,11 @@ export function ProjectSheet({ project, open, onClose, locale, t }: Props) {
                 className="absolute inset-0 size-full border-0 [color-scheme:light]"
               />
             )}
+            </div>
+            <div className="mt-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 px-2 md:px-0">
+              {project.subject && <p className="text-xl leading-snug md:text-2xl">{project.subject[locale]}</p>}
+              <p className="font-mono text-[0.8125rem] text-ink-muted">{t.categories[project.category]}</p>
+            </div>
           </div>
 
           <div className="border-t border-line p-4 md:px-8">

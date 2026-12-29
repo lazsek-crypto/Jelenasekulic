@@ -5,7 +5,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { categories, projects, selectedCount, type Category, type Project } from "@/data/projects";
 import type { Dictionary, Locale } from "@/lib/i18n";
-import { BehancePreview } from "./behance-preview";
 import { ProjectSheet } from "./project-sheet";
 
 const HASH = "#project-";
@@ -19,6 +18,7 @@ const filters: { id: Filter; items: Project[] }[] = [
 ].filter(({ items }) => items.length > 0);
 
 const archive = projects.slice(selectedCount);
+const hasDemoCovers = projects.some((project) => !project.image);
 
 /** Cards that start below the fold slide into place the first time they are seen. */
 function useReveal(ref: React.RefObject<HTMLElement | null>) {
@@ -111,11 +111,11 @@ export function Work({ locale, t }: { locale: Locale; t: Dictionary }) {
           </button>
         ))}
       </div>
+      {hasDemoCovers && <p className="mt-4 text-[0.9375rem] text-ink-muted">{t.demoNote}</p>}
 
-      <ul ref={grid} className="mt-10 grid gap-x-10 gap-y-12 md:grid-cols-2 md:gap-y-14">
-        {/* Filtered-out cards stay mounted, so their previews do not load again. */}
-        {projects.map((project) => (
-          <li key={project.id} data-card hidden={!visible.includes(project)} style={{ viewTransitionName: `card-${project.slug}` }}>
+      <ul ref={grid} className="mt-8 grid gap-x-8 gap-y-12 md:grid-cols-2 lg:gap-x-10 lg:gap-y-16">
+        {visible.map((project) => (
+          <li key={project.id} data-card style={{ viewTransitionName: `card-${project.slug}` }}>
             <ProjectCard project={project} locale={locale} t={t} onOpen={() => show(project)} />
           </li>
         ))}
@@ -158,32 +158,28 @@ type CardProps = { project: Project; locale: Locale; t: Dictionary; onOpen: () =
 
 function ProjectCard({ project, locale, t, onOpen }: CardProps) {
   const [imageFailed, setImageFailed] = useState(false);
-  const image = imageFailed ? undefined : project.localImage;
+  const demo = `/demo/${project.slug}.svg`;
+  const src = imageFailed ? demo : (project.image ?? demo);
 
   return (
-    <article className="group @container relative">
-      {/* Behance covers are 404:316. The frame leaves out the last 74px, where Behance puts its caption bar. */}
-      <div className="relative h-[calc(100cqw*316/404-74px)] overflow-hidden rounded-[24px] bg-container after:absolute after:inset-0 after:rounded-[24px] after:border after:border-black/5 dark:after:border-white/10">
-        <div className="absolute inset-0 transition-transform duration-700 ease-emphasized motion-safe:group-hover:scale-[1.03]">
-          {image ? (
-            <Image
-              src={image}
-              alt=""
-              fill
-              onError={() => setImageFailed(true)}
-              sizes="(min-width: 1152px) 536px, (min-width: 768px) 46vw, 94vw"
-              className="object-cover"
-            />
-          ) : (
-            <BehancePreview id={project.id} />
-          )}
-        </div>
+    <article className="group relative">
+      <div className="relative aspect-[404/316] overflow-hidden rounded-[28px] bg-container after:absolute after:inset-0 after:rounded-[28px] after:border after:border-black/5 dark:after:border-white/10">
+        <Image
+          src={src}
+          alt=""
+          fill
+          // The demo covers are SVG and need no resizing.
+          unoptimized={src === demo}
+          onError={() => setImageFailed(true)}
+          sizes="(min-width: 1360px) 636px, (min-width: 768px) 47vw, 94vw"
+          className="object-cover transition-transform duration-700 ease-emphasized motion-safe:group-hover:scale-[1.03]"
+        />
       </div>
       <div className="mt-4 flex items-baseline justify-between gap-4">
         <div>
           <h3 className="text-xl tracking-tight md:text-2xl">
-            {/* The button covers the whole card, so a tap never lands in the iframe. */}
-            <button type="button" onClick={onOpen} aria-haspopup="dialog" className="text-left after:absolute after:inset-0 after:rounded-[24px]">
+            {/* The button covers the whole card. */}
+            <button type="button" onClick={onOpen} aria-haspopup="dialog" className="text-left after:absolute after:inset-0 after:rounded-[28px]">
               {project.title}
             </button>
           </h3>

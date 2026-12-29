@@ -5,14 +5,16 @@
  * (`selectedCount`), a ostali stoje u arhivi ispod njih. Klik na karticu otvara zvanični
  * Behance embed projekta, pa slike u galeriji uvijek prate Behance.
  *
- * NASLOVNA SLIKA: kartica sama prikazuje naslovnu sa Behance-a. Za oštriju i
- * bržu sliku, bez Behance trake preko nje, dodajte projektu `localImage`:
- *      localImage: "/projects/174548267.jpg",
- * a fajl stavite u folder public/projects. Radi i adresa slike sa Behance-a
- * (https://mir-s3-cdn-cf.behance.net/...). Preporuka: 1600 x 1252 px ili više.
+ * NASLOVNA SLIKA: dok nema prave slike, kartica prikazuje demo grafiku iz
+ * public/demo/<slug>.svg. Kad stigne prava, stavite je u public/projects i
+ * dodajte projektu:
+ *      image: "/projects/sherpas.jpg",
+ * Preporuka: odnos 404:316, najmanje 1616 x 1264 px. Kad svi projekti imaju
+ * `image`, napomena o privremenim ilustracijama nestaje sama.
  *
  * NOVI PROJEKAT: kopirajte jedan blok. `id` je broj iz Behance linka:
  *  behance.net/gallery/<id>/<Naziv>
+ * Dok nema sliku, treba mu i grafika public/demo/<slug>.svg.
  */
 import type { Locale } from "@/lib/i18n";
 
@@ -31,8 +33,8 @@ export type Project = {
   subject?: Record<Locale, string>;
   category: Category;
   behance: string;
-  /** Ako postoji, prikazuje se umjesto Behance pregleda. */
-  localImage?: string;
+  /** Prava naslovna slika. Zamjenjuje demo grafiku. */
+  image?: string;
 };
 
 export const projects: Project[] = [

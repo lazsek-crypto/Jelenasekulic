@@ -17,6 +17,6 @@ npm run build
 | Svi tekstovi, EN i ME | `src/lib/i18n.ts` |
 | Boje i teme | `src/app/globals.css` |
 
-Klik na projekat otvara Behance embed. Uputstvo za naslovne slike je na vrhu fajla `src/data/projects.ts`.
+Kartice bez prave slike prikazuju demo grafiku iz `public/demo`. Uputstvo za prave slike je na vrhu fajla `src/data/projects.ts`.
 
 Engleski je na `/`, crnogorski na `/me`.
