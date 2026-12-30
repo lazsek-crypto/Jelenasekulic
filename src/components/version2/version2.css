@@ -1,0 +1,680 @@
+/*
+ * Version 2 only. Loaded by the version2 root layouts, so none of it reaches
+ * "/" or "/me", and none of globals.css is loaded here.
+ */
+*,
+::before,
+::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --edge: 16px;
+  --page: #ffffff;
+  --text: #141414;
+  --quiet: #595959;
+  --open-paper: #0f3d2e;
+  --open-ink: #ffb3c7;
+  --display: var(--font-anybody), "Arial Narrow", sans-serif;
+  --move: cubic-bezier(0.7, 0, 0.15, 1);
+  --settle: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: light;
+}
+@media (min-width: 700px) {
+  :root {
+    --edge: 24px;
+  }
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  background: var(--page);
+}
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+body {
+  color: var(--text);
+  font: 400 17px/1.5 var(--font-hanken), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2 {
+  font-family: var(--display);
+  font-weight: 800;
+}
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+ul {
+  list-style: none;
+}
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip {
+  position: absolute;
+  z-index: 10;
+  top: 8px;
+  left: var(--edge);
+  padding: 12px 18px;
+  color: var(--page);
+  background: var(--text);
+  transform: translateY(-80px);
+}
+.skip:focus {
+  transform: none;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 10px 22px;
+  border: 2px solid currentColor;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    color 200ms,
+    background-color 200ms;
+}
+.button-solid {
+  color: var(--paper);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+@media (hover: hover) {
+  .button:not(.button-solid):hover {
+    color: var(--paper);
+    background: var(--ink);
+  }
+  .button-solid:hover {
+    color: var(--ink);
+    background: none;
+  }
+}
+
+/* ---------- Top ---------- */
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 32px;
+  padding: 10px var(--edge) 0;
+}
+.top p {
+  padding: 8px 0;
+}
+.top nav {
+  display: flex;
+  gap: 24px;
+}
+.top nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration-line: none;
+  font-weight: 600;
+}
+.top nav a:hover,
+.top nav a[aria-current] {
+  text-decoration-line: underline;
+}
+.languages {
+  display: flex;
+  gap: 14px;
+}
+.languages a {
+  min-width: 24px;
+}
+
+/*
+ * The name always spans the page. Narrow screens get condensed, tall letters
+ * and wide screens get wide, low ones, so the width axis does the fitting.
+ */
+.name {
+  padding: 0 var(--edge);
+  white-space: nowrap;
+  overflow: hidden;
+  font-size: calc((100vw - 2 * var(--edge)) / var(--ems));
+  line-height: 1.16;
+  font-stretch: var(--wdth);
+  --wdth: 50%;
+  --ems: 4.01;
+}
+@media (min-width: 700px) {
+  .name {
+    --wdth: 100%;
+    --ems: 8.07;
+  }
+}
+@media (min-width: 1100px) {
+  .name {
+    --wdth: 150%;
+    --ems: 12.12;
+  }
+}
+
+/* ---------- Shelf ---------- */
+
+.filters {
+  display: flex;
+  gap: 4px 26px;
+  padding: 0 var(--edge);
+  margin: 6px 0 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.filters button {
+  flex: none;
+  min-height: 44px;
+  color: var(--quiet);
+  font-weight: 600;
+}
+.filters button[aria-pressed="true"] {
+  color: var(--text);
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 8px) / 100% 2px no-repeat;
+}
+.filters button:focus-visible {
+  outline-offset: -3px;
+}
+.filters sup {
+  margin-left: 3px;
+  font-size: 0.7em;
+  line-height: 0;
+}
+
+/*
+ * Every panel is as large as an open one and lies over the panel before it.
+ * Opening a project only slides the later panels aside, so nothing but
+ * `transform` is animated and the layout never changes.
+ */
+.shelf {
+  --rows: 0;
+  --spine: clamp(42px, 3.35vw, 64px);
+  --height: clamp(440px, calc(100svh - 7.7vw - 190px), 820px);
+  --room: calc(100cqw - var(--n) * var(--spine));
+  container-type: inline-size;
+  position: relative;
+  height: var(--height);
+  margin: 0 var(--edge);
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.shelf li {
+  --at: calc(var(--i) * var(--spine) + var(--after) * var(--room));
+  --closed: calc(var(--i) * var(--spine));
+  --from: translateX(var(--closed));
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: flex;
+  width: calc(var(--spine) + var(--room) + 1px);
+  color: var(--ink);
+  background: var(--paper);
+  transform: translateX(var(--at));
+  transition:
+    transform 700ms var(--move),
+    visibility 0s;
+}
+.shelf li[data-hidden] {
+  visibility: hidden;
+  transition:
+    transform 700ms var(--move),
+    visibility 0s 700ms;
+}
+.spine {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: var(--spine);
+  padding: 16px 0;
+  writing-mode: vertical-rl;
+  text-align: left;
+}
+.spine:focus-visible,
+.plate-open:focus-visible {
+  outline-offset: -5px;
+}
+.spine-name {
+  font: 800 calc(var(--spine) * 0.68) / 1 var(--display);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.spine-kind {
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.plate {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 20px 20px 8px;
+}
+.plate-sheet {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.plate-art {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100%;
+  max-width: calc(var(--height) * 2.1);
+  height: 100%;
+  overflow: visible;
+}
+.plate-photo {
+  object-fit: cover;
+}
+.plate-art text,
+.title-wide text,
+.title-tall text {
+  font-family: var(--display);
+  font-weight: 900;
+  font-kerning: none;
+  fill: var(--ink);
+}
+.plate-art rect {
+  fill: var(--ink);
+}
+.plate-art .paper {
+  fill: var(--paper);
+}
+.plate-open {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 48px;
+  text-align: left;
+  font-size: 18px;
+}
+.plate-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.plate-cta {
+  flex: none;
+  padding: 10px 20px;
+  color: var(--paper);
+  background: var(--ink);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+/* Letters rise into their boxes when a project opens. */
+.rise {
+  transform: translateY(calc(var(--h) * 1.05));
+  transition: transform 300ms linear 300ms;
+}
+[data-open="true"] .rise,
+.embed .rise {
+  transform: none;
+  transition: transform 900ms var(--settle) calc(180ms + var(--d));
+}
+
+.hint {
+  max-width: 70ch;
+  padding: 14px var(--edge) 0;
+  color: var(--quiet);
+  font-size: 15px;
+}
+
+/* Phones and upright tablets: the spines lie flat and open downwards. */
+@media (max-width: 900px), (max-width: 1199px) and (orientation: portrait) {
+  .shelf {
+    --rows: 1;
+    --spine: 46px;
+    --room: min(92vw, 640px);
+    height: calc(var(--n) * var(--spine) + var(--room));
+    --height: var(--room);
+    touch-action: auto;
+    transition: height 700ms var(--move);
+  }
+  .shelf li {
+    inset: 0 0 auto;
+    flex-direction: column;
+    width: auto;
+    height: calc(var(--spine) + var(--room) + 1px);
+    --from: translateY(var(--closed));
+    transform: translateY(var(--at));
+  }
+  .spine {
+    width: 100%;
+    height: var(--spine);
+    padding: 0 14px;
+    writing-mode: horizontal-tb;
+  }
+  .spine-name {
+    font-size: calc(var(--spine) * 0.62);
+  }
+  .plate {
+    padding: 4px 14px 14px;
+  }
+  .plate-art {
+    max-width: none;
+  }
+}
+
+/* ---------- About ---------- */
+
+.about {
+  display: grid;
+  gap: 40px var(--edge);
+  padding: clamp(96px, 13vw, 200px) var(--edge) clamp(88px, 11vw, 168px);
+}
+.about h2 {
+  max-width: 15ch;
+  font-size: clamp(3.1rem, 8.4vw, 8.5rem);
+  font-stretch: 62%;
+  line-height: 0.94;
+  text-wrap: balance;
+}
+.about-text {
+  display: grid;
+  gap: 1em;
+  max-width: 60ch;
+  font-size: clamp(1.125rem, 1.5vw, 1.375rem);
+}
+.services {
+  display: grid;
+  gap: 32px var(--edge);
+  margin-top: clamp(24px, 5vw, 72px);
+}
+.services dt {
+  font: 800 1.75rem/1.1 var(--display);
+  font-stretch: 75%;
+}
+.services dd {
+  max-width: 34ch;
+  margin-top: 8px;
+  color: var(--quiet);
+}
+@media (min-width: 700px) {
+  .services {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (min-width: 1100px) {
+  .about {
+    grid-template-columns: 7fr 5fr;
+    align-items: end;
+  }
+  .services {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* ---------- Contact ---------- */
+
+.contact {
+  --paper: var(--open-paper);
+  --ink: var(--open-ink);
+  padding: clamp(40px, 6vw, 88px) var(--edge) 16px;
+  color: var(--ink);
+  background: var(--paper);
+  transition:
+    color 500ms,
+    background-color 500ms;
+}
+.contact h2 {
+  font-size: clamp(2rem, 3.6vw, 3.5rem);
+  font-stretch: 75%;
+  line-height: 1.02;
+}
+.contact-text {
+  max-width: 46ch;
+  margin-top: 12px;
+  font-size: 1.125rem;
+}
+.email {
+  display: block;
+  margin: clamp(48px, 9vw, 140px) 0 clamp(24px, 3vw, 40px);
+  overflow: hidden;
+  font: 800 calc((100vw - 2 * var(--edge)) / var(--ems)) / 1.2 var(--display);
+  font-stretch: var(--wdth);
+  white-space: nowrap;
+  text-decoration: none;
+  --wdth: 50%;
+  --ems: 5.06;
+}
+@media (min-width: 700px) {
+  .email {
+    --wdth: 100%;
+    --ems: 9.9;
+  }
+}
+.contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.contact-links {
+  display: flex;
+  gap: 24px;
+}
+.contact-links a,
+.contact footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+}
+@media (min-width: 700px) {
+  .contact-links {
+    margin-left: auto;
+  }
+}
+.contact footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 28px;
+  margin-top: clamp(48px, 7vw, 96px);
+  font-size: 15px;
+}
+.contact footer p {
+  margin-right: auto;
+}
+
+/* ---------- Project view ---------- */
+
+.view {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  color: var(--ink);
+  background: var(--paper);
+}
+.view::backdrop {
+  background: none;
+}
+.view-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+.view-bar {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 14px var(--edge);
+  background: var(--paper);
+  font-size: 18px;
+}
+.title-wide,
+.title-tall {
+  flex: none;
+  display: block;
+  width: calc(100% - 2 * var(--edge));
+  margin: 0 var(--edge) 20px;
+}
+.title-wide {
+  display: none;
+}
+.view-main {
+  display: grid;
+  gap: 28px var(--edge);
+  padding: 0 var(--edge) 48px;
+}
+.embed {
+  position: relative;
+  aspect-ratio: 404 / 316;
+  overflow: hidden;
+}
+.embed iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  color-scheme: light;
+}
+.embed .plate-art {
+  max-width: none;
+}
+.view-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 28px;
+}
+.view-side dl {
+  display: grid;
+  gap: 16px;
+}
+.view-side dt {
+  font-size: 15px;
+}
+.view-side dd {
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.view-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 24px;
+  width: 100%;
+  margin-top: auto;
+  padding: 20px var(--edge) calc(20px + env(safe-area-inset-bottom));
+  color: var(--ink);
+  background: var(--paper);
+  text-align: left;
+}
+.view-next:focus-visible {
+  outline-offset: -6px;
+}
+.view-next-name {
+  font: 800 clamp(2rem, 4vw, 3.5rem) / 1 var(--display);
+  font-stretch: 75%;
+  text-transform: uppercase;
+}
+@media (min-width: 900px) {
+  .title-wide {
+    display: block;
+  }
+  .title-tall {
+    display: none;
+  }
+  .view-main {
+    grid-template-columns: minmax(0, calc((100svh - 13vw - 210px) * 1.278)) minmax(260px, 1fr);
+    align-items: end;
+  }
+  .embed {
+    min-width: 46vw;
+  }
+  .view-side {
+    padding-left: 24px;
+  }
+}
+
+/* ---------- Motion ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  /* On arrival the name widens to the page and the shelf opens once. */
+  .name {
+    animation: widen 1100ms var(--settle);
+  }
+  .shelf[data-fresh] li {
+    animation: shelf-open 1100ms var(--move) 100ms backwards;
+  }
+  .view-main,
+  .title-wide,
+  .title-tall {
+    animation: arrive 700ms var(--settle) 200ms backwards;
+  }
+}
+@keyframes widen {
+  from {
+    font-stretch: 50%;
+  }
+}
+@keyframes shelf-open {
+  from {
+    transform: var(--from);
+  }
+}
+@keyframes arrive {
+  from {
+    transform: translateY(48px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+    animation: none !important;
+  }
+}
