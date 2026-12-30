@@ -2,6 +2,7 @@ import Image from "next/image";
 import { Fragment } from "react";
 import { site } from "@/data/site";
 import type { Locale } from "@/lib/i18n";
+import { coverOf } from "./cover";
 import { fit } from "./fit";
 import { Frame, Write } from "./frame";
 import { v3Path } from "./paths";
@@ -28,12 +29,13 @@ export function V3Home({ locale }: { locale: Locale }) {
   );
 }
 
-/** A project inside running text. With a real cover, a small one stands in front of the name. */
+/** A project inside running text. Its cover stands in front of the name. */
 export function Name({ mention: { project, after }, locale }: { mention: Mention; locale: Locale }) {
+  const cover = coverOf(project);
   return (
     <span className="keep">
       <a className="name" href={v3Path(locale, project.slug)} style={{ viewTransitionName: project.slug }}>
-        {project.image && <Image className="thumb" src={project.image} alt="" width={404} height={316} sizes="12vw" />}
+        {cover && <Image className="thumb" src={cover} alt="" width={404} height={316} sizes="12vw" />}
         {project.title}
       </a>
       {after}
