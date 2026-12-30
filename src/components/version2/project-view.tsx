@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { Project } from "@/data/projects";
 import type { Locale } from "@/lib/i18n";
 import { fit } from "./lettering";
+import { Photo, photoOf } from "./photo";
 import { Letters, Plate } from "./plates";
 import type { ShelfText } from "./shelf";
 
@@ -83,19 +84,12 @@ export function ProjectView({ project, following, origin, toneStyle, onNext, onC
           <Title text={shown.title} />
 
           <div className="view-main">
-            <div className="embed">
-              <Plate slug={shown.slug} title={shown.title} />
-              {/* Mounted only while a project is open, so the page itself never loads Behance. */}
-              {project && (
-                <iframe
-                  src={`https://www.behance.net/embed/project/${shown.id}?ilo0=1`}
-                  title={`${shown.title}, Behance`}
-                  allow="fullscreen; clipboard-write"
-                  allowFullScreen
-                  referrerPolicy="strict-origin-when-cross-origin"
-                />
-              )}
-            </div>
+            <figure>
+              <div className="view-photo">
+                {photoOf(shown) ? <Photo project={shown} sizes="(max-width: 899px) 100vw, 60vw" /> : <Plate slug={shown.slug} title={shown.title} />}
+              </div>
+              {!shown.image && photoOf(shown) && <figcaption>{t.demo}</figcaption>}
+            </figure>
             <div className="view-side">
               <dl>
                 {facts.map(([label, value]) => (

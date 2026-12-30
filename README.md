@@ -31,7 +31,7 @@ Stoji na `/version2` (engleski) i `/version2/me` (crnogorski), sa svojim root la
 | Boje hrbata | `src/components/version2/tones.ts` |
 | Slovni slogovi projekata | `src/components/version2/plates.tsx` |
 
-Projekti i ostali tekstovi su zajednički. Kad projekat dobije `image` u `src/data/projects.ts`, slika zamjenjuje slovni slog na polici.
+Projekti i ostali tekstovi su zajednički. Verzije 2 i 3 prikazuju demo fotografije iz `public/demo-photos` (izvori i licenca su u `src/data/demo-photos.ts`). Kad projekat dobije `image` u `src/data/projects.ts`, ona zamjenjuje demo fotografiju.
 
 ## Verzija 3
 
