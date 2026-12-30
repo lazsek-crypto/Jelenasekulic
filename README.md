@@ -32,3 +32,14 @@ Stoji na `/version2` (engleski) i `/version2/me` (crnogorski), sa svojim root la
 | Slovni slogovi projekata | `src/components/version2/plates.tsx` |
 
 Projekti i ostali tekstovi su zajednički. Kad projekat dobije `image` u `src/data/projects.ts`, slika zamjenjuje slovni slog na polici.
+
+## Verzija 3
+
+Stoji na `/version3` (engleski) i `/version3/me` (crnogorski). Cio portfolio je jedan tekst, a svaki projekat je riječ u njemu i ima svoju stranicu, npr. `/version3/sherpas`. Ima svoj root layout i stilove, `noindex` i nije u sitemapu dok se ne izabere.
+
+| Šta | Gdje |
+| --- | --- |
+| Tekst početne strane | `sentence` u `src/components/version3/copy.ts` |
+| Boje i veličine | `src/components/version3/version3.css` |
+
+Novi projekat iz `src/data/projects.ts` treba dodati i u `sentence`, na oba jezika. Ako se zaboravi, build javlja grešku. Kad projekat dobije `image`, slika se pojavljuje ispred njegovog imena u tekstu i zamjenjuje Behance pregled na njegovoj stranici.
