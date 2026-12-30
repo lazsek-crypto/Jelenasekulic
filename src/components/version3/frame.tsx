@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { site } from "@/data/site";
 import { dictionaries, htmlLang, localePath, type Locale } from "@/lib/i18n";
 import { v3Copy } from "./copy";
+import { anyDemo } from "./cover";
 import { CopyEmail } from "./copy-email";
 import { v3Path } from "./paths";
 
@@ -28,7 +29,7 @@ export function Frame({ locale, page, children }: { locale: Locale; page?: strin
         {page ? (
           <a href={v3Path(locale)}>{site.name}</a>
         ) : (
-          <p>{c.hint}</p>
+          <p>{anyDemo ? `${c.hint} ${c.demo}` : c.hint}</p>
         )}
         <nav aria-label={t.mainNav}>
           <a href={v3Path(locale, "about")} aria-current={page === "about" ? "page" : undefined}>

@@ -5,6 +5,7 @@ import { Fragment } from "react";
 import { projects } from "@/data/projects";
 import { dictionaries, type Locale } from "@/lib/i18n";
 import { v3Copy } from "./copy";
+import { coverOf, isDemo } from "./cover";
 import { v3Metadata } from "./document";
 import { fit } from "./fit";
 import { External, Frame, Write } from "./frame";
@@ -28,6 +29,8 @@ export function V3Project({ locale, slug }: { locale: Locale; slug: string }) {
   const project = projects.find((item) => item.slug === slug);
   if (!project) notFound();
   const next = rest(locale, slug);
+  const cover = coverOf(project);
+  const demo = isDemo(project);
 
   const facts: [string, string | number][] = [[t.category, t.categories[project.category]]];
   if (project.year) facts.push([t.year, project.year]);
@@ -40,23 +43,12 @@ export function V3Project({ locale, slug }: { locale: Locale; slug: string }) {
       </h1>
 
       <div className="project">
-        <div className="work">
-          {project.image ? (
-            <Image src={project.image} alt={project.title} width={1616} height={1264} sizes="(max-width: 899px) 100vw, 75vw" priority />
-          ) : (
-            <>
-              <p>{t.loadingProject}</p>
-              <iframe
-                src={`https://www.behance.net/embed/project/${project.id}?ilo0=1`}
-                title={`${project.title}, Behance`}
-                loading="lazy"
-                allow="fullscreen; clipboard-write"
-                allowFullScreen
-                referrerPolicy="strict-origin-when-cross-origin"
-              />
-            </>
-          )}
-        </div>
+        {cover && (
+          <figure className="work">
+            <Image src={cover} alt={demo ? "" : project.title} width={1616} height={1264} sizes="(max-width: 899px) 100vw, 75vw" priority />
+            {demo && <figcaption>{c.demo}</figcaption>}
+          </figure>
+        )}
         <div className="facts">
           {project.subject && <p>{project.subject[locale]}</p>}
           <dl>

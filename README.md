@@ -42,4 +42,4 @@ Stoji na `/version3` (engleski) i `/version3/me` (crnogorski). Cio portfolio je 
 | Tekst početne strane | `sentence` u `src/components/version3/copy.ts` |
 | Boje i veličine | `src/components/version3/version3.css` |
 
-Novi projekat iz `src/data/projects.ts` treba dodati i u `sentence`, na oba jezika. Ako se zaboravi, build javlja grešku. Kad projekat dobije `image`, slika se pojavljuje ispred njegovog imena u tekstu i zamjenjuje Behance pregled na njegovoj stranici.
+Novi projekat iz `src/data/projects.ts` treba dodati i u `sentence`, na oba jezika. Ako se zaboravi, build javlja grešku. Demo slike dolaze iz `src/data/demo-photos.ts`. Kad projekat dobije `image`, prava slika zamjenjuje demo sliku u tekstu i na njegovoj stranici, a napomena o demo slikama nestaje sama.
