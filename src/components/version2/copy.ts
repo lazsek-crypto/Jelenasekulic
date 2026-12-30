@@ -4,7 +4,8 @@ import type { Locale } from "@/lib/i18n";
 const en = {
   intro: "Graphic designer. Brand identity, editorial, digital and illustration.",
   shelf: "Projects",
-  hint: "The lettering on the shelf belongs to this site and does not show the clients’ logos. Open a project to see the real work.",
+  hint: "The photographs are demo images, not Jelena’s work. Her projects are on Behance.",
+  demo: "Demo image",
   open: "Open project",
   next: "Next project",
   write: "Write to me",
@@ -16,7 +17,8 @@ export type V2Copy = typeof en;
 const me: V2Copy = {
   intro: "Grafička dizajnerka. Brend identitet, editorijal, digital i ilustracija.",
   shelf: "Projekti",
-  hint: "Slova na polici pripadaju ovom sajtu i nisu logotipi klijenata. Otvorite projekat da vidite pravi rad.",
+  hint: "Fotografije su demo slike, a ne Jelenini radovi. Njeni projekti su na Behance-u.",
+  demo: "Demo slika",
   open: "Otvorite projekat",
   next: "Sljedeći projekat",
   write: "Pišite mi",

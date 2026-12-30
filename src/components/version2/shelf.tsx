@@ -1,11 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import { startTransition, useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { categories, projects, type Category, type Project } from "@/data/projects";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import type { V2Copy } from "./copy";
 import { widthFor } from "./lettering";
+import { Photo } from "./photo";
 import { Plate } from "./plates";
 import { ProjectView } from "./project-view";
 import { toneOf } from "./tones";
@@ -189,10 +189,13 @@ export function Shelf({ locale, t }: { locale: Locale; t: ShelfText }) {
 
               <div id={`plate-${project.slug}`} className="plate" inert={!open}>
                 <div className="plate-sheet">
-                  {project.image ? (
-                    <Image src={project.image} alt="" fill sizes="(min-width: 1200px) 50vw, 100vw" className="plate-photo" />
-                  ) : (
-                    (open || allDrawn) && <Plate slug={project.slug} title={project.title} />
+                  {(open || allDrawn) && (
+                    <>
+                      <Plate slug={project.slug} title={project.title} />
+                      <div className="plate-photo">
+                        <Photo project={project} sizes="(max-width: 1199px) 100vw, 60vw" priority={project === projects[0]} />
+                      </div>
+                    </>
                   )}
                 </div>
                 {/* The button covers the whole plate. */}

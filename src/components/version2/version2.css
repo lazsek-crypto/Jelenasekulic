@@ -294,8 +294,19 @@ ul {
   height: 100%;
   overflow: visible;
 }
-.plate-photo {
+.photo {
   object-fit: cover;
+}
+/* The photo runs to the edges of the panel and wipes up over the lettering, which stays until it has loaded. */
+.plate-photo {
+  position: absolute;
+  inset: -20px -20px -2px -8px;
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 300ms linear 400ms;
+}
+[data-open="true"] .plate-photo {
+  clip-path: inset(0);
+  transition: clip-path 800ms var(--move) 650ms;
 }
 .plate-art text,
 .title-wide text,
@@ -340,7 +351,7 @@ ul {
   transition: transform 300ms linear 300ms;
 }
 [data-open="true"] .rise,
-.embed .rise {
+.view-photo .rise {
   transform: none;
   transition: transform 900ms var(--settle) calc(180ms + var(--d));
 }
@@ -350,6 +361,7 @@ ul {
   padding: 14px var(--edge) 0;
   color: var(--quiet);
   font-size: 15px;
+  text-wrap: balance;
 }
 
 /* Phones and upright tablets: the spines lie flat and open downwards. */
@@ -382,6 +394,9 @@ ul {
   }
   .plate {
     padding: 4px 14px 14px;
+  }
+  .plate-photo {
+    inset: -4px -14px -2px;
   }
   .plate-art {
     max-width: none;
@@ -560,21 +575,17 @@ ul {
   gap: 28px var(--edge);
   padding: 0 var(--edge) 48px;
 }
-.embed {
+.view-photo {
   position: relative;
   aspect-ratio: 404 / 316;
   overflow: hidden;
 }
-.embed iframe {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border: 0;
-  color-scheme: light;
-}
-.embed .plate-art {
+.view-photo .plate-art {
   max-width: none;
+}
+.view figcaption {
+  margin-top: 8px;
+  font-size: 15px;
 }
 .view-side {
   display: flex;
@@ -626,7 +637,7 @@ ul {
     grid-template-columns: minmax(0, calc((100svh - 13vw - 210px) * 1.278)) minmax(260px, 1fr);
     align-items: end;
   }
-  .embed {
+  .view-main figure {
     min-width: 46vw;
   }
   .view-side {
