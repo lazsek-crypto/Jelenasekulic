@@ -1,0 +1,416 @@
+/*
+ * Version 3 only. Loaded by the version3 root layouts, so none of it reaches
+ * the other versions.
+ *
+ * Neutral grey is the surround designers judge colour against. Text is black,
+ * everything that opens a project is white, and the only colour on the site is
+ * in the work itself.
+ */
+*,
+::before,
+::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --grey: #8c8d8b;
+  --shade: #7b7c7a;
+  --black: #0b0b0b;
+  --white: #ffffff;
+  --edge: 16px;
+  --width: calc(100vw - 2 * var(--edge));
+  --text: 10.6vw;
+  --small: 17px;
+  --move: cubic-bezier(0.7, 0, 0.15, 1);
+  color-scheme: light;
+}
+@media (min-width: 600px) {
+  :root {
+    --edge: 24px;
+    --text: 7.6vw;
+  }
+}
+@media (min-width: 1000px) {
+  :root {
+    --edge: 28px;
+    --text: clamp(64px, 5.9vw, 150px);
+    --small: 18px;
+  }
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  background: var(--grey);
+  scroll-behavior: smooth;
+}
+body {
+  color: var(--black);
+  font: 600 var(--small) / 1.35 var(--font-gothic), "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: -0.005em;
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+h1,
+h2,
+h3 {
+  font: inherit;
+}
+ul,
+ol {
+  list-style: none;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+::selection {
+  color: var(--white);
+  background: var(--black);
+}
+:focus-visible {
+  outline: 3px solid var(--black);
+  outline-offset: 4px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip {
+  position: absolute;
+  z-index: 1;
+  top: 8px;
+  left: var(--edge);
+  padding: 12px 18px;
+  color: var(--white);
+  background: var(--black);
+  transform: translateY(-80px);
+}
+.skip:focus {
+  transform: none;
+}
+
+/* ---------- Navigation and footer ---------- */
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 24px;
+  padding: 6px var(--edge) 0;
+}
+.bar nav,
+.bar nav span {
+  display: flex;
+  gap: 20px;
+}
+.bar a,
+.bar button,
+.bar p {
+  display: inline-flex;
+  align-items: center;
+  min-width: 24px;
+  min-height: 44px;
+}
+.bar [aria-current],
+.back a {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.28em;
+}
+.foot {
+  justify-content: flex-start;
+  gap: 0 28px;
+  padding-bottom: 16px;
+}
+.foot p {
+  margin-right: auto;
+}
+
+/* ---------- Type ---------- */
+
+/* A name as wide as the page. See fit.ts. */
+.fit {
+  padding: 0 var(--edge);
+  font-size: calc(var(--width) / var(--word) * 0.985);
+  line-height: 0.86;
+  letter-spacing: -0.045em;
+}
+.fit span {
+  display: block;
+  white-space: nowrap;
+}
+.title {
+  width: fit-content;
+  color: var(--white);
+  /* Lines the first letter up with the small text. */
+  text-indent: -0.02em;
+}
+@media (min-width: 600px) {
+  .fit {
+    font-size: calc(var(--width) / var(--line) * 0.985);
+  }
+  .title {
+    font-size: min(calc(var(--width) / var(--line) * 0.985), 62svh);
+  }
+  .fit span {
+    display: inline;
+  }
+}
+
+.text {
+  padding: 0 var(--edge);
+  font-size: var(--text);
+  line-height: 0.99;
+  letter-spacing: -0.038em;
+}
+.name {
+  display: inline-block;
+  color: var(--white);
+}
+.keep {
+  white-space: nowrap;
+}
+.thumb {
+  display: inline-block;
+  width: auto;
+  height: 0.71em;
+  margin-right: 0.14em;
+  vertical-align: baseline;
+}
+.sentence {
+  padding-bottom: 1.1em;
+  transition: color 250ms;
+}
+.name {
+  transition: color 250ms;
+}
+@media (hover: hover) {
+  /* The rest of the sentence steps back while one name is pointed at. */
+  .sentence:has(.name:hover),
+  .sentence:has(.name:hover) .name:not(:hover) {
+    color: #6f706e;
+  }
+  .bar a:hover,
+  .bar button:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.28em;
+  }
+}
+.name:focus-visible {
+  outline-width: 0.05em;
+  outline-offset: 0;
+}
+
+/* ---------- Project ---------- */
+
+.project {
+  display: grid;
+  gap: 24px 28px;
+  padding: clamp(28px, 4vw, 64px) var(--edge) 0;
+}
+.work {
+  position: relative;
+  background: var(--shade);
+}
+.work:has(iframe) {
+  aspect-ratio: 404 / 316;
+  /* Bleeds to both edges on phones. */
+  margin: 0 calc(-1 * var(--edge));
+}
+.work > p {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.work iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.facts > p {
+  font-size: 1.65em;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.facts dl {
+  display: grid;
+  gap: 4px;
+}
+.facts dl div {
+  display: flex;
+  gap: 0.5em;
+}
+.facts dt::after {
+  content: ":";
+}
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 12px 20px;
+  text-align: center;
+  color: var(--white);
+  background: var(--black);
+  transition:
+    color 200ms,
+    background-color 200ms;
+}
+@media (hover: hover) {
+  .button:hover {
+    color: var(--black);
+    background: var(--white);
+  }
+}
+@media (min-width: 900px) {
+  .project {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+  }
+  .work:has(iframe) {
+    margin: 0;
+  }
+  .facts {
+    position: sticky;
+    top: 24px;
+    align-self: start;
+  }
+}
+
+.fit + .sentence {
+  padding-top: 0.32em;
+}
+.on {
+  padding-bottom: 0.7em;
+  padding-top: clamp(96px, 12vw, 200px);
+}
+.contact,
+.back {
+  padding: 0 var(--edge);
+}
+.contact .name {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.28em;
+}
+.back a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* ---------- About ---------- */
+
+.about-title {
+  max-width: 15em;
+  padding-top: 0.5em;
+  text-wrap: balance;
+}
+.columns,
+.list ul,
+.list ol {
+  display: grid;
+  gap: 28px;
+}
+.columns {
+  padding: clamp(40px, 6vw, 96px) var(--edge) 0;
+  font-size: clamp(21px, 1.9vw, 30px);
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+}
+.list {
+  padding: clamp(72px, 9vw, 150px) var(--edge) 0;
+}
+.list h2 {
+  margin-bottom: 0.7em;
+  font-size: clamp(32px, 3.6vw, 60px);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+.list h3 {
+  color: var(--black);
+  font-size: 1.3em;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.25em;
+}
+.list li p {
+  max-width: 34ch;
+}
+@media (min-width: 700px) {
+  .columns,
+  .list ul,
+  .list ol {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (min-width: 1000px) {
+  .columns {
+    max-width: 75%;
+  }
+  .list ul,
+  .list ol {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* ---------- Motion ---------- */
+
+/*
+ * Opening a project walks up to its name: the word in the sentence and the
+ * title on the project page share a view-transition-name, set inline. Browsers
+ * without cross-document transitions simply open the page.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    transition: none !important;
+  }
+}
+::view-transition-group(*) {
+  animation-duration: 620ms;
+  animation-timing-function: var(--move);
+}
+::view-transition-old(root) {
+  animation-duration: 260ms;
+}
+::view-transition-new(root) {
+  animation-duration: 420ms;
+  animation-delay: 200ms;
+}
